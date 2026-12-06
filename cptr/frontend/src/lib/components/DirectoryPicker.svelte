@@ -239,8 +239,16 @@
 		}
 	}
 
+	function isTextEntryTarget(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		if (target.isContentEditable) return true;
+		return (
+			target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
+		);
+	}
+
 	function handleKeydown(e: KeyboardEvent) {
-		if (editingPath) return;
+		if (editingPath || isTextEntryTarget(e.target)) return;
 		switch (e.key) {
 			case 'Escape':
 				onclose();
@@ -430,8 +438,15 @@
 					placeholder={$t('files.folderNamePlaceholder')}
 					bind:value={folderName}
 					onkeydown={(e) => {
-						if (e.key === 'Enter') createFolder();
-						if (e.key === 'Escape') cancelCreatingFolder();
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							e.stopPropagation();
+							createFolder();
+						} else if (e.key === 'Escape') {
+							e.preventDefault();
+							e.stopPropagation();
+							cancelCreatingFolder();
+						}
 					}}
 					autofocus
 				/>
