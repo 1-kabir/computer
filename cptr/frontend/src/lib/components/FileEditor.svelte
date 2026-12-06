@@ -8,7 +8,7 @@
 		activeWorkspace,
 		type FileSearchTarget
 	} from '$lib/stores';
-	import { t } from '$lib/i18n';
+	import { t, i18next } from '$lib/i18n';
 	import { tooltip } from '$lib/tooltip';
 	import { readFile, writeFile } from '$lib/apis/files';
 	import { getGitDiff } from '$lib/apis/git';
@@ -65,7 +65,12 @@
 		completeAnyWord,
 		completionKeymap
 	} from '@codemirror/autocomplete';
-	import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
+	import {
+		openSearchPanel,
+		search,
+		searchKeymap,
+		highlightSelectionMatches
+	} from '@codemirror/search';
 	import { oneDark } from '@codemirror/theme-one-dark';
 
 	import { javascript } from '@codemirror/lang-javascript';
@@ -86,6 +91,8 @@
 		filePath: string;
 		tabId: string;
 		edit?: boolean;
+		/** Whether this tab is the active tab of the active pane. */
+		active?: boolean;
 		searchTarget?: FileSearchTarget;
 		/**
 		 * Cross-workspace tabs (Feature 2 MVP): the workspace this file's
@@ -97,7 +104,14 @@
 		workspaceRoot?: string;
 	}
 
-	let { filePath, tabId, edit = false, searchTarget, workspaceRoot }: Props = $props();
+	let {
+		filePath,
+		tabId,
+		edit = false,
+		active = false,
+		searchTarget,
+		workspaceRoot
+	}: Props = $props();
 
 	// Effective owning workspace: explicit tab stamp wins, legacy tabs use the loaded workspace.
 	let effectiveRoot = $derived(workspaceRoot ?? $activeWorkspace?.path ?? '');
@@ -678,6 +692,7 @@
 		jsonParseError = false;
 		diffMode = false;
 		diffFiles = [];
+		pendingFind = false;
 		hasGitChanges = false;
 		gitLineChanges = [];
 		lastGitLineRefreshKey = '';
@@ -885,6 +900,88 @@
 
 	let themeObserver: MutationObserver | null = null;
 	let appliedSearchTarget = 0;
+	let pendingFind = false;
+
+	function searchPanelPhrases(): Record<string, string> {
+		return {
+			Find: i18next.t('editor.find'),
+			Replace: i18next.t('editor.replace'),
+			next: i18next.t('editor.findNext'),
+			previous: i18next.t('editor.findPrevious'),
+			all: i18next.t('editor.findSelectAll'),
+			'match case': i18next.t('editor.findMatchCase'),
+			regexp: i18next.t('editor.findRegexp'),
+			'by word': i18next.t('editor.findWholeWord'),
+			replace: i18next.t('editor.replaceOne'),
+			'replace all': i18next.t('editor.replaceAll'),
+			close: i18next.t('editor.findClose'),
+			'current match': i18next.t('editor.findCurrentMatch'),
+			'on line': i18next.t('editor.findOnLine'),
+			'replaced match on line $': i18next.t('editor.findReplacedMatch'),
+			'replaced $ matches': i18next.t('editor.findReplacedMatches')
+		};
+	}
+
+	function focusFindPanel(): boolean {
+		if (!view) return false;
+		openSearchPanel(view);
+		return true;
+	}
+
+	/**
+	 * Open find & replace for this file. Read-only previews (markdown,
+	 * JSON tree, HTML/SVG) switch to their source view first, mirroring what
+	 * the global search does when jumping to a match. Surfaces without a
+	 * source view keep the browser's native find.
+	 */
+	function openFindPanel(): boolean {
+		if (!fileData || fileData.binary || isBinaryPreview || isCsv || diffMode) return false;
+		if (view) return focusFindPanel();
+
+		if (isMarkdown && markdownMode !== 'raw') {
+			pendingFind = true;
+			switchMarkdownMode('raw');
+			return true;
+		}
+
+		if (isJson && !jsonParseError && jsonViewMode !== 'source') {
+			pendingFind = true;
+			toggleJsonView();
+			return true;
+		}
+
+		if ((isHtml || isSvg) && previewMode) {
+			pendingFind = true;
+			togglePreview();
+			return true;
+		}
+
+		return false;
+	}
+
+	function isFindShortcut(event: KeyboardEvent): boolean {
+		if (!event.metaKey && !event.ctrlKey) return false;
+		if (event.altKey || event.shiftKey) return false;
+		return event.key.toLowerCase() === 'f';
+	}
+
+	function isTypingTarget(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		if (target.closest('.cm-editor')) return false;
+		return (
+			target.tagName === 'INPUT' ||
+			target.tagName === 'TEXTAREA' ||
+			target.tagName === 'SELECT' ||
+			target.isContentEditable
+		);
+	}
+
+	function handleFindShortcut(event: KeyboardEvent) {
+		if (!active || !isFindShortcut(event)) return;
+		if (view?.hasFocus || isTypingTarget(event.target)) return;
+		if (!openFindPanel()) return;
+		event.preventDefault();
+	}
 
 	function applySearchTarget() {
 		if (!view || !searchTarget || appliedSearchTarget === searchTarget.requestId) return;
@@ -934,6 +1031,8 @@
 			rectangularSelection(),
 			highlightActiveLine(),
 			highlightSelectionMatches(),
+			search({ top: true }),
+			EditorState.phrases.of(searchPanelPhrases()),
 			keymap.of([
 				...closeBracketsKeymap,
 				...completionKeymap,
@@ -975,6 +1074,50 @@
 				},
 				'.cm-activeLineGutter': { backgroundColor: 'var(--app-hover)' },
 				'.cm-activeLine': { backgroundColor: 'var(--app-hover)' },
+				'.cm-panels': {
+					backgroundColor: 'var(--app-bg)',
+					color: 'var(--app-fg)'
+				},
+				'.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--app-border)' },
+				'.cm-panel.cm-search': {
+					padding: '0.375rem 1.75rem 0.375rem 0.5rem',
+					fontFamily: 'var(--font-sans)',
+					fontSize: '0.75rem'
+				},
+				'.cm-panel.cm-search label': { color: 'var(--app-fg-muted)', fontSize: 'inherit' },
+				'.cm-panel.cm-search input.cm-textfield': {
+					backgroundColor: 'var(--app-bg)',
+					color: 'var(--app-fg)',
+					border: '1px solid var(--app-border)',
+					borderRadius: '0.25rem',
+					padding: '0.125rem 0.375rem',
+					fontFamily: 'inherit',
+					fontSize: 'inherit'
+				},
+				'.cm-panel.cm-search input.cm-textfield:focus': {
+					borderColor: 'var(--color-gray-500)',
+					outline: 'none'
+				},
+				'.cm-panel.cm-search button.cm-button': {
+					backgroundColor: 'var(--app-hover)',
+					backgroundImage: 'none',
+					color: 'var(--app-fg)',
+					border: '1px solid var(--app-border)',
+					borderRadius: '0.25rem',
+					padding: '0.125rem 0.5rem',
+					fontFamily: 'inherit',
+					fontSize: 'inherit'
+				},
+				'.cm-panel.cm-search button.cm-button:hover': {
+					backgroundColor: 'var(--app-active)'
+				},
+				'.cm-panel.cm-search [name=close]': {
+					color: 'var(--app-fg-muted)',
+					fontSize: '1rem',
+					lineHeight: '1',
+					top: '0.25rem',
+					right: '0.5rem'
+				},
 				'.cm-lineNumbers .cm-gutterElement.cm-git-line-added': {
 					boxShadow: `inset 0.125rem 0 0 ${dark ? 'rgba(52, 211, 153, 0.75)' : 'rgba(5, 150, 105, 0.65)'}`
 				},
@@ -990,6 +1133,11 @@
 		view = new EditorView({ state, parent: editorEl });
 		applyGitLineChanges();
 		applySearchTarget();
+
+		if (pendingFind) {
+			pendingFind = false;
+			focusFindPanel();
+		}
 
 		// Watch for theme changes and rebuild editor
 		themeObserver = new MutationObserver(() => {
@@ -1089,6 +1237,8 @@
 	});
 </script>
 
+<svelte:window onkeydown={handleFindShortcut} />
+
 <div class="editor-container">
 	{#if fileData}
 		<!-- Universal toolbar (hidden for untitled files with no content yet) -->
@@ -1163,6 +1313,14 @@
 							if (jsonViewMode !== 'source') toggleJsonView();
 						}}
 						use:tooltip={$t('preview.source')}><Icon name="code" size={12} /></button
+					>
+				{/if}
+				{#if !fileData.binary && !isCsv && !diffMode}
+					<button
+						class="toolbar-btn"
+						onclick={() => openFindPanel()}
+						aria-label={i18next.t('editor.findReplace')}
+						use:tooltip={i18next.t('editor.findReplace')}><Icon name="search" size={12} /></button
 					>
 				{/if}
 				{#if isEditing || markdownMode === 'editor' || hasChanges || saving || saved}
