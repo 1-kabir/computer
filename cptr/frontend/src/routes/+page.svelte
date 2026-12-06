@@ -1130,6 +1130,7 @@
 						<FileEditor
 							filePath={tab.filePath!}
 							tabId={tab.id}
+							active={tab.id === homePane.activeTabId && homePane.id === $homeState.activeGroupId}
 							edit={tab.edit === true}
 							searchTarget={tab.searchTarget}
 						/>
@@ -1492,6 +1493,7 @@
 					<FileEditor
 						filePath={tab.filePath!}
 						tabId={tab.id}
+						active={tab.id === group.activeTabId && group.id === activeGroup?.id}
 						edit={tab.edit === true}
 						searchTarget={tab.searchTarget}
 						workspaceRoot={resolveTabWorkspace(tab)}
