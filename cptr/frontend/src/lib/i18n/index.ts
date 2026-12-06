@@ -7,7 +7,7 @@
 
 import i18next, { type TFunction } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import { writable, derived } from 'svelte/store';
+import { writable, readonly } from 'svelte/store';
 import en from './locales/en.json';
 import de from './locales/de.json';
 import es from './locales/es.json';
@@ -64,19 +64,15 @@ i18next.use(LanguageDetector).init({
 /** Writable store tracking the current locale code. */
 export const locale = writable<string>(i18next.language ?? 'en');
 
-/**
- * Internal ticker that increments on every language change.
- * Forces the derived `t` store to re-evaluate.
- */
-const _tick = writable(0);
+const tStore = writable<TFunction>(i18next.t.bind(i18next));
+
+/** Reactive translation function: use as `$t('key')` or `$t('key', { count: 3 })` in templates. */
+export const t = readonly(tStore);
 
 i18next.on('languageChanged', (lng: string) => {
 	locale.set(lng);
-	_tick.update((n) => n + 1);
+	tStore.set(i18next.t.bind(i18next));
 });
-
-/** Reactive translation function: use as `$t('key')` or `$t('key', { count: 3 })` in templates. */
-export const t = derived(_tick, () => i18next.t.bind(i18next) as TFunction);
 
 /** Change the active locale. */
 export function changeLocale(lng: string): void {
