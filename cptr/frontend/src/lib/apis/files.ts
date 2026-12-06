@@ -3,8 +3,17 @@
  */
 import { fetchHandler, fetchJSON, jsonBody } from '$lib/apis';
 
+export type DirectoryEntry = {
+	name: string;
+	type: string;
+	size: number | null;
+	modified: string | null;
+};
+
+export type DirectoryListing = { path: string; entries: DirectoryEntry[] };
+
 export const listDir = (path: string) =>
-	fetchJSON<{ entries: unknown[] }>(`/api/workspace/files?path=${encodeURIComponent(path)}`);
+	fetchJSON<DirectoryListing>(`/api/workspace/files?path=${encodeURIComponent(path)}`);
 
 export const readFile = (path: string) =>
 	fetchHandler(`/api/workspace/files/read?path=${encodeURIComponent(path)}`);
@@ -36,8 +45,10 @@ export const uploadFile = (form: FormData) =>
 export const downloadArchive = (paths: string[]) =>
 	fetchHandler('/api/workspace/files/archive', { method: 'POST', ...jsonBody({ paths }) });
 
+export type SearchResult = { path: string; name: string; type: string };
+
 export const searchFiles = (query: string, path: string) =>
-	fetchJSON(
+	fetchJSON<{ results: SearchResult[] }>(
 		`/api/workspace/files/search?query=${encodeURIComponent(query)}&path=${encodeURIComponent(path)}`
 	);
 

@@ -321,10 +321,12 @@
 			<!-- ID + Type -->
 			<div class="flex gap-3">
 				<div class="flex-1">
-					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600" for="ts-toolservers-id-1"
 						>{$t('toolServers.id')}</label
 					>
+					<!-- svelte-ignore a11y_autofocus -->
 					<input
+						id="ts-toolservers-id-1"
 						type="text"
 						placeholder={$t('toolServers.idPlaceholder')}
 						bind:value={formId}
@@ -336,10 +338,12 @@
 					/>
 				</div>
 				<div class="w-28 shrink-0">
-					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('toolServers.type')}</label
+					<label
+						class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+						for="ts-toolservers-type-2">{$t('toolServers.type')}</label
 					>
 					<select
+						id="ts-toolservers-type-2"
 						bind:value={formType}
 						class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 					>
@@ -351,10 +355,12 @@
 			</div>
 
 			<!-- Name -->
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-				>{$t('toolServers.name')}</label
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+				for="ts-toolservers-name-3">{$t('toolServers.name')}</label
 			>
 			<input
+				id="ts-toolservers-name-3"
 				type="text"
 				placeholder={$t('toolServers.namePlaceholder')}
 				bind:value={formName}
@@ -365,10 +371,12 @@
 
 			<!-- URL (openapi/mcp only) -->
 			{#if formType !== 'mcp_stdio'}
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.url')}</label
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="ts-toolservers-url-4">{$t('toolServers.url')}</label
 				>
 				<input
+					id="ts-toolservers-url-4"
 					type="text"
 					placeholder={formType === 'mcp'
 						? 'https://mcp.example.com/mcp'
@@ -382,10 +390,12 @@
 
 			<!-- Command + Args (mcp_stdio only) -->
 			{#if formType === 'mcp_stdio'}
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.command')}</label
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="ts-toolservers-command-5">{$t('toolServers.command')}</label
 				>
 				<input
+					id="ts-toolservers-command-5"
 					type="text"
 					placeholder="npx"
 					bind:value={formCommand}
@@ -393,10 +403,12 @@
 					spellcheck="false"
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.args')}</label
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="ts-toolservers-args-6">{$t('toolServers.args')}</label
 				>
 				<input
+					id="ts-toolservers-args-6"
 					type="text"
 					placeholder="-y @modelcontextprotocol/server-filesystem /tmp"
 					bind:value={formArgs}
@@ -404,10 +416,12 @@
 					spellcheck="false"
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.cwd')}</label
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="ts-toolservers-cwd-7">{$t('toolServers.cwd')}</label
 				>
 				<input
+					id="ts-toolservers-cwd-7"
 					type="text"
 					placeholder={$t('toolServers.cwdPlaceholder')}
 					bind:value={formCwd}
@@ -434,10 +448,12 @@
 
 			<!-- Spec path (OpenAPI only) -->
 			{#if formType === 'openapi'}
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.specPath')}</label
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="ts-toolservers-specpath-8">{$t('toolServers.specPath')}</label
 				>
 				<input
+					id="ts-toolservers-specpath-8"
 					type="text"
 					placeholder="openapi.json"
 					bind:value={formPath}
@@ -451,10 +467,12 @@
 			{#if formType !== 'mcp_stdio'}
 				<div class="flex gap-3 mt-2">
 					<div class="w-28 shrink-0">
-						<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-							>{$t('toolServers.auth')}</label
+						<label
+							class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+							for="ts-toolservers-auth-9">{$t('toolServers.auth')}</label
 						>
 						<select
+							id="ts-toolservers-auth-9"
 							bind:value={formAuthType}
 							class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 						>
@@ -464,10 +482,12 @@
 					</div>
 					{#if formAuthType === 'bearer'}
 						<div class="flex-1">
-							<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-								>{$t('toolServers.apiKey')}</label
+							<label
+								class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+								for="ts-toolservers-apikey-10">{$t('toolServers.apiKey')}</label
 							>
 							<input
+								id="ts-toolservers-apikey-10"
 								type="password"
 								placeholder={editServer ? $t('toolServers.apiKeyKeep') : 'sk-...'}
 								bind:value={formKey}
@@ -480,10 +500,12 @@
 			{/if}
 
 			<!-- Description -->
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-				>{$t('toolServers.description')}</label
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+				for="ts-toolservers-description-11">{$t('toolServers.description')}</label
 			>
 			<input
+				id="ts-toolservers-description-11"
 				type="text"
 				placeholder={$t('toolServers.descriptionPlaceholder')}
 				bind:value={formDescription}
@@ -493,13 +515,16 @@
 			/>
 
 			<!-- Headers -->
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+			<label
+				for="ts-toolservers-headers"
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
 				>{$t('toolServers.headers')}</label
 			>
 			<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 				{$t('toolServers.headersHint')}
 			</p>
 			<textarea
+				id="ts-toolservers-headers"
 				placeholder={'{"X-Custom-Header": "value"}'}
 				bind:value={formHeaders}
 				autocomplete="off"

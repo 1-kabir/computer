@@ -1214,6 +1214,7 @@
 					size={14}
 					class="text-gray-400 shrink-0"
 				/>
+				<!-- svelte-ignore a11y_autofocus -->
 				<input
 					type="text"
 					class="flex-1 border-none outline-none bg-transparent text-xs text-gray-900 dark:text-white"
@@ -1364,6 +1365,7 @@
 							size={14}
 							class="text-gray-400 shrink-0"
 						/>
+						<!-- svelte-ignore a11y_autofocus -->
 						<input
 							type="text"
 							class="flex-1 border-none outline-none bg-transparent text-xs text-gray-900 dark:text-white"

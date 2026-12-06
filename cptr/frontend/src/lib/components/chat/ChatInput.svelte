@@ -170,7 +170,8 @@
 	// ── Lowlight setup ──────────────────────────────
 	const lowlight = createLowlight(all);
 	const _origHighlight = lowlight.highlight.bind(lowlight);
-	lowlight.highlight = (lang: string, value: string, opts?: Record<string, unknown>) => {
+	type HighlightOptions = Parameters<typeof lowlight.highlight>[2];
+	lowlight.highlight = (lang: string, value: string, opts?: HighlightOptions) => {
 		if (!lowlight.registered(lang)) return lowlight.highlightAuto(value);
 		return _origHighlight(lang, value, opts);
 	};

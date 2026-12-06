@@ -384,10 +384,15 @@
 				{/each}
 			</div>
 
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+				for="notif-general-targetidfornotify-1"
+			>
 				{$t('general.targetIdForNotify')}
 			</label>
+			<!-- svelte-ignore a11y_autofocus -->
 			<input
+				id="notif-general-targetidfornotify-1"
 				bind:value={form.id}
 				placeholder={$t('general.targetId')}
 				autofocus
@@ -397,10 +402,14 @@
 			/>
 
 			{#if form.type === 'webhook'}
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="notif-general-webhook-2"
+				>
 					{$t('general.webhook')}
 				</label>
 				<input
+					id="notif-general-webhook-2"
 					type="url"
 					bind:value={form.url}
 					placeholder={editingId
@@ -411,10 +420,14 @@
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
 			{:else}
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="notif-general-bot-3"
+				>
 					{$t('general.bot')}
 				</label>
 				<select
+					id="notif-general-bot-3"
 					bind:value={form.bot_id}
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 				>
@@ -425,10 +438,14 @@
 					{/each}
 				</select>
 
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+					for="notif-general-platformdestinationid-4"
+				>
 					{$t('general.platformDestinationId')}
 				</label>
 				<input
+					id="notif-general-platformdestinationid-4"
 					bind:value={form.destination_chat_id}
 					placeholder={$t('general.platformDestinationId')}
 					autocomplete="off"
@@ -437,9 +454,9 @@
 				/>
 			{/if}
 
-			<label class="block text-[0.625rem] text-gray-400 dark:text-gray-600 mt-3 mb-1">
+			<div class="block text-[0.625rem] text-gray-400 dark:text-gray-600 mt-3 mb-1">
 				{$t('general.automaticEvents')}
-			</label>
+			</div>
 			<div class="flex flex-wrap gap-1">
 				{#each eventOptions as event}
 					<button
@@ -455,9 +472,9 @@
 			</div>
 
 			{#if form.events.length}
-				<label class="block text-[0.625rem] text-gray-400 dark:text-gray-600 mt-3 mb-1">
+				<div class="block text-[0.625rem] text-gray-400 dark:text-gray-600 mt-3 mb-1">
 					{$t('general.automaticDelivery')}
-				</label>
+				</div>
 				<div class="flex gap-1">
 					{#each ['away', 'always'] as mode}
 						<button

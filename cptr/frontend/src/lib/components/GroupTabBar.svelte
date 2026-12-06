@@ -420,6 +420,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
+	role="presentation"
 	class="flex items-center h-9 px-1.5 gap-1 shrink-0 select-none border-b transition-colors duration-100
 		{dropHighlight ? 'tab-reorder-drop-preview' : 'border-gray-200 dark:border-white/6'}
 		{isActiveGroup ? '' : 'opacity-50'}"
@@ -590,7 +591,7 @@
 		display: none;
 	}
 
-	.tab-reorder-preview {
+	:global(.tab-reorder-preview) {
 		background: color-mix(in oklab, var(--app-fg) 6%, transparent) !important;
 		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-fg) 16%, transparent);
 		opacity: 1 !important;

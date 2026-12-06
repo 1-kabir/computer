@@ -227,6 +227,8 @@
 	onclick={toggle}
 	aria-expanded={open}
 	aria-haspopup="menu"
+	aria-label={$t('plusMenu.more')}
+	title={$t('plusMenu.more')}
 >
 	<svg
 		class="size-3.5 transition-transform duration-150"
@@ -245,11 +247,12 @@
 
 {#if open}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="fixed inset-0 z-[100]" onclick={close}></div>
+	<div class="fixed inset-0 z-[100]" role="presentation" onclick={close}></div>
 
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		bind:this={menuEl}
+		role="presentation"
 		class="app-theme app-surface fixed z-[101] w-56 rounded-xl border shadow-xl p-0.5 overflow-hidden"
 		style="left: {pos.x}px; bottom: {pos.bottom}px; opacity: {ready ? 1 : 0}; pointer-events: {ready
 			? 'auto'

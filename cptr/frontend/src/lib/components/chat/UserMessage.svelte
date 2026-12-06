@@ -53,7 +53,7 @@
 	let edit = $state(false);
 	let editedContent = $state('');
 	let copied = $state(false);
-	let textareaEl: HTMLTextAreaElement;
+	let textareaEl: HTMLTextAreaElement | undefined = $state();
 	let asyncExpanded = $state(false);
 	let timerExpanded = $state(false);
 	const isAsyncSubagentResult = $derived(
@@ -230,9 +230,9 @@
 		</div>
 	{:else}
 		<!-- Bubble: right-aligned -->
-		{#if meta?.files?.length > 0}
+		{#if (meta?.files?.length ?? 0) > 0}
 			<div class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap">
-				{#each meta.files as upload}
+				{#each meta?.files ?? [] as upload}
 					<div class="self-end">
 						{#if upload.type === 'image'}
 							<img src={upload.url} alt={upload.name || 'image'} class="max-h-96 rounded-lg" />

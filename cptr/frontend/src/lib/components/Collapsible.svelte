@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -11,7 +11,7 @@
 	}
 
 	let { title, summary = '', open = false, indent = false, children }: Props = $props();
-	let expanded = $state(open);
+	let expanded = $state(untrack(() => open));
 </script>
 
 <div>

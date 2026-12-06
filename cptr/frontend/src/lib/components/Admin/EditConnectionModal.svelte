@@ -18,22 +18,25 @@
 		onchanged: () => void;
 	}
 
+	import { untrack } from 'svelte';
+
 	let { connection, onclose, onchanged }: Props = $props();
 
-	let formName = $state(connection.name || '');
+	const initialConnection = untrack(() => connection);
+	let formName = $state(initialConnection.name || '');
 	let formProvider = $state<'anthropic' | 'openai'>(
-		connection.provider === 'openai' ? 'openai' : 'anthropic'
+		initialConnection.provider === 'openai' ? 'openai' : 'anthropic'
 	);
 	let formApiType = $state<'chat_completions' | 'responses'>(
-		connection.api_type === 'responses' ? 'responses' : 'chat_completions'
+		initialConnection.api_type === 'responses' ? 'responses' : 'chat_completions'
 	);
 	let formProviderType = $state<'default' | 'llama.cpp'>(
-		connection.provider_type === 'llama.cpp' ? 'llama.cpp' : 'default'
+		initialConnection.provider_type === 'llama.cpp' ? 'llama.cpp' : 'default'
 	);
-	let formBaseUrl = $state(connection.base_url || '');
+	let formBaseUrl = $state(initialConnection.base_url || '');
 	let formApiKey = $state('');
-	let formPrefixId = $state(connection.prefix_id || '');
-	let formModels = $state(connection.data?.models?.join(', ') || '');
+	let formPrefixId = $state(initialConnection.prefix_id || '');
+	let formModels = $state(initialConnection.data?.models?.join(', ') || '');
 	let saving = $state(false);
 	let verifying = $state(false);
 
@@ -117,10 +120,12 @@
 
 		<div class="flex gap-3">
 			<div class="flex-1">
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600" for="ec-connections-name-1"
 					>{$t('connections.name')}</label
 				>
+				<!-- svelte-ignore a11y_autofocus -->
 				<input
+					id="ec-connections-name-1"
 					type="text"
 					placeholder={$t('connections.optional')}
 					bind:value={formName}
@@ -131,10 +136,14 @@
 				/>
 			</div>
 			<div class="w-28 shrink-0">
-				<label class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+				<label
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+					for="ec-connections-provider-2"
+				>
 					{$t('connections.provider')}
 				</label>
 				<select
+					id="ec-connections-provider-2"
 					bind:value={formProvider}
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 				>
@@ -145,10 +154,14 @@
 		</div>
 
 		{#if formProvider === 'openai'}
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+				for="ec-connections-apitype-3"
+			>
 				{$t('connections.apiType')}
 			</label>
 			<select
+				id="ec-connections-apitype-3"
 				bind:value={formApiType}
 				class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 			>
@@ -169,10 +182,12 @@
 			</select>
 		{/if}
 
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.baseUrl')}</label
+		<label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+			for="ec-connections-baseurl-4">{$t('connections.baseUrl')}</label
 		>
 		<input
+			id="ec-connections-baseurl-4"
 			type="text"
 			placeholder="https://api.openai.com/v1"
 			bind:value={formBaseUrl}
@@ -182,16 +197,18 @@
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 		/>
 		<datalist id="base-url-suggestions-edit">
-			<option value="https://api.anthropic.com/v1" />
-			<option value="https://api.openai.com/v1" />
-			<option value="https://openrouter.ai/api/v1" />
-			<option value="http://localhost:11434/v1" />
+			<option value="https://api.anthropic.com/v1"></option>
+			<option value="https://api.openai.com/v1"></option>
+			<option value="https://openrouter.ai/api/v1"></option>
+			<option value="http://localhost:11434/v1"></option>
 		</datalist>
 
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.apiKey')}</label
+		<label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+			for="ec-connections-apikey-5">{$t('connections.apiKey')}</label
 		>
 		<input
+			id="ec-connections-apikey-5"
 			type="password"
 			placeholder={$t('connections.leaveBlankPlaceholder')}
 			bind:value={formApiKey}
@@ -199,10 +216,12 @@
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 		/>
 
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.prefixId')}</label
+		<label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+			for="ec-connections-prefixid-6">{$t('connections.prefixId')}</label
 		>
 		<input
+			id="ec-connections-prefixid-6"
 			type="text"
 			placeholder={$t('connections.prefixPlaceholder')}
 			bind:value={formPrefixId}
@@ -211,13 +230,14 @@
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 		/>
 
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
+		<label for="ec-connections-models" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
 			>{$t('connections.models')}</label
 		>
 		<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 			{$t('connections.modelsHint')}
 		</p>
 		<input
+			id="ec-connections-models"
 			type="text"
 			placeholder="claude-sonnet-4-20250514, claude-opus-4-20250514"
 			bind:value={formModels}

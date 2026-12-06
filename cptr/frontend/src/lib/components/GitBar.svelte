@@ -1190,7 +1190,7 @@
 	let contextMenu = $state<{ file: GitFile; anchor: HTMLElement } | null>(null);
 	let commitMenu = $state<{ commit: Commit; isLatest: boolean; anchor: HTMLElement } | null>(null);
 
-	function openFileMenu(e: MouseEvent, file: GitFile) {
+	function openFileMenu(e: Event, file: GitFile) {
 		e.stopPropagation();
 		contextMenu = { file, anchor: e.currentTarget as HTMLElement };
 	}
@@ -1199,7 +1199,7 @@
 		contextMenu = null;
 	}
 
-	function openCommitMenu(e: MouseEvent, commit: Commit, isLatest: boolean) {
+	function openCommitMenu(e: Event, commit: Commit, isLatest: boolean) {
 		e.stopPropagation();
 		commitMenu = { commit, isLatest, anchor: e.currentTarget as HTMLElement };
 	}
@@ -1453,12 +1453,25 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			class="flex min-w-0 items-center h-7 px-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/3 transition-colors duration-75"
+			role="button"
+			tabindex="0"
 			onclick={() => {
 				expanded = !expanded;
 				if (expanded) {
 					refresh();
 					if (view === 'history') loadHistory();
 					if (view === 'pullRequests') loadPullRequests();
+				}
+			}}
+			onkeydown={(e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					expanded = !expanded;
+					if (expanded) {
+						refresh();
+						if (view === 'history') loadHistory();
+						if (view === 'pullRequests') loadPullRequests();
+					}
 				}
 			}}
 		>
@@ -1981,9 +1994,19 @@
 												{file.staged
 												? 'border-gray-300 dark:border-gray-600 bg-gray-800 dark:bg-white'
 												: 'border-gray-300 dark:border-gray-600 hover:border-gray-500 dark:hover:border-gray-400'}"
+											role="checkbox"
+											tabindex="0"
+											aria-checked={file.staged}
+											aria-label={file.path}
 											onclick={(e) => {
 												e.stopPropagation();
 												toggleStage(e, file);
+											}}
+											onkeydown={(e) => {
+												if (e.key === 'Enter' || e.key === ' ') {
+													e.preventDefault();
+													void toggleStage(e, file);
+												}
 											}}
 										>
 											{#if file.staged}
@@ -2000,9 +2023,17 @@
 											<!-- svelte-ignore a11y_no_static_element_interactions -->
 											<span
 												class="min-w-0 max-w-[55%] shrink-0 truncate text-[0.6875rem] text-gray-800 dark:text-gray-200 hover:underline cursor-pointer"
+												role="button"
+												tabindex="0"
 												onclick={(e) => {
 													e.stopPropagation();
 													openFileTab(workspacePath.replace(/\/$/, '') + '/' + file.path);
+												}}
+												onkeydown={(e) => {
+													if (e.key === 'Enter' || e.key === ' ') {
+														e.preventDefault();
+														openFileTab(workspacePath.replace(/\/$/, '') + '/' + file.path);
+													}
 												}}>{fp.name}</span
 											>
 										</span>
@@ -2024,8 +2055,14 @@
 										<span
 											class="flex items-center justify-center w-5 h-5 rounded shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-all duration-75"
 											role="button"
-											tabindex="-1"
+											tabindex="0"
 											onclick={(e) => openFileMenu(e, file)}
+											onkeydown={(e) => {
+												if (e.key === 'Enter' || e.key === ' ') {
+													e.preventDefault();
+													openFileMenu(e, file);
+												}
+											}}
 											aria-label={$t('files.moreActions')}
 										>
 											<Icon name="three-dots" size={12} />
@@ -2132,8 +2169,14 @@
 										<span
 											class="flex items-center justify-center w-5 h-5 rounded shrink-0 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-all duration-75"
 											role="button"
-											tabindex="-1"
+											tabindex="0"
 											onclick={(e) => openCommitMenu(e, c, i === 0)}
+											onkeydown={(e) => {
+												if (e.key === 'Enter' || e.key === ' ') {
+													e.preventDefault();
+													openCommitMenu(e, c, i === 0);
+												}
+											}}
 											aria-label={$t('files.moreActions')}
 										>
 											<Icon name="three-dots" size={12} />
@@ -2354,7 +2397,9 @@
 										</span>
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
-											onclick={() => checkoutPullRequest(selectedPr)}
+											onclick={() => {
+											if (selectedPr) checkoutPullRequest(selectedPr);
+										}}
 											use:tooltip={'Checkout'}
 										>
 											<Icon name="git-branch" size={11} />

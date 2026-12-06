@@ -70,7 +70,7 @@
 	let authMode = $state<'password' | 'pam'>('password');
 	let signupEnabled = $state(false);
 
-	onMount(async () => {
+	async function startApp(): Promise<() => void> {
 		// Check auth first
 		await checkAuth();
 
@@ -132,6 +132,21 @@
 			window.removeEventListener('offline', showOfflineToast);
 			window.removeEventListener('online', showOnlineToast);
 			window.removeEventListener('cptr:open-settings', openSettings as EventListener);
+		};
+	}
+
+	onMount(() => {
+		let disposed = false;
+		let cleanup: (() => void) | undefined;
+
+		void startApp().then((teardown) => {
+			if (disposed) teardown();
+			else cleanup = teardown;
+		});
+
+		return () => {
+			disposed = true;
+			cleanup?.();
 		};
 	});
 
@@ -205,7 +220,7 @@
 				checkForUpdates();
 			} else {
 				const cfg = await getConfig();
-				authMode = cfg.auth_mode || 'password';
+				authMode = cfg.auth_mode === 'pam' ? 'pam' : 'password';
 				signupEnabled = cfg.signup_enabled || false;
 				authState = cfg.needs_setup ? 'needs_setup' : 'needs_login';
 			}

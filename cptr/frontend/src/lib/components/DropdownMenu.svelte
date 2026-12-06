@@ -349,6 +349,7 @@
 <div
 	use:portal={!inlineAbove}
 	class="fixed inset-0 z-[1000]"
+	role="presentation"
 	onclick={onclose}
 	oncontextmenu={(e) => {
 		e.preventDefault();
@@ -360,6 +361,7 @@
 <div
 	use:portal={!inlineAbove}
 	bind:this={menuEl}
+	role="presentation"
 	class="{inlineAbove
 		? `absolute bottom-full mb-1 ${align === 'end' ? 'right-0' : 'left-0'}`
 		: 'fixed'} app-theme app-surface z-[1001] min-w-36 rounded-xl border shadow-xl p-0.5 flex flex-col overflow-hidden {className}"

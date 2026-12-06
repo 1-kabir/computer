@@ -52,10 +52,12 @@
 		}}
 	>
 		<h2 class="text-sm font-medium text-gray-900 dark:text-white mb-2">{$t('admin.newUser')}</h2>
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1" for="cu-admin-username-1"
 			>{$t('admin.username')}</label
 		>
+		<!-- svelte-ignore a11y_autofocus -->
 		<input
+			id="cu-admin-username-1"
 			type="text"
 			placeholder={$t('admin.enterUsername')}
 			bind:value={username}
@@ -64,10 +66,12 @@
 			spellcheck="false"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.displayName')}</label
+		<label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+			for="cu-admin-displayname-2">{$t('admin.displayName')}</label
 		>
 		<input
+			id="cu-admin-displayname-2"
 			type="text"
 			placeholder={$t('admin.optional')}
 			bind:value={displayName}
@@ -75,18 +79,23 @@
 			spellcheck="false"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.passwordLabel')}</label
+		<label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+			for="cu-admin-passwordlabel-3">{$t('admin.passwordLabel')}</label
 		>
 		<input
+			id="cu-admin-passwordlabel-3"
 			type="password"
 			placeholder={$t('admin.minChars')}
 			bind:value={password}
 			autocomplete="new-password"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">{$t('admin.role')}</label>
+		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1" for="cu-admin-role-4"
+			>{$t('admin.role')}</label
+		>
 		<select
+			id="cu-admin-role-4"
 			bind:value={role}
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 outline-none py-0.5 cursor-pointer"
 		>

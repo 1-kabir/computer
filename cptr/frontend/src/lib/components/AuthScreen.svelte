@@ -20,7 +20,7 @@
 	let loading = $state(false);
 	let isSignup = $state(false);
 
-	const isSetup = mode === 'password' && needsSetup;
+	const isSetup = $derived(mode === 'password' && needsSetup);
 
 	async function submit() {
 		if (isSetup && password.length < 6) {
@@ -93,6 +93,7 @@
 			<h2 class="text-xs text-gray-400 dark:text-gray-600 mb-1">
 				{isSetup ? $t('auth.setup') : isSignup ? $t('auth.signUp') : $t('auth.signIn')}
 			</h2>
+			<!-- svelte-ignore a11y_autofocus -->
 			<input
 				type="text"
 				placeholder={$t('auth.username')}

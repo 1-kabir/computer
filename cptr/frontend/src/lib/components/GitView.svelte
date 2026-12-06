@@ -513,9 +513,17 @@
 									<!-- svelte-ignore a11y_no_static_element_interactions -->
 									<span
 										class="truncate text-xs font-medium text-gray-800 dark:text-gray-200 hover:underline"
+										role="button"
+										tabindex="0"
 										onclick={(e) => {
 											e.stopPropagation();
 											openFile(file.path);
+										}}
+										onkeydown={(e) => {
+											if (e.key === 'Enter' || e.key === ' ') {
+												e.preventDefault();
+												openFile(file.path);
+											}
 										}}>{parts.name}</span
 									>
 									{#if parts.dir}

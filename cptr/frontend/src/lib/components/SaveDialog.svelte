@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import { getWelcome } from '$lib/apis/state';
-	import { listDir } from '$lib/apis/files';
+	import { untrack } from 'svelte';
+	import { listDir, type DirectoryEntry } from '$lib/apis/files';
 	import { t } from '$lib/i18n';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 
@@ -12,23 +13,17 @@
 		onsave: (fullPath: string) => void;
 	}
 
-	interface DirEntry {
-		name: string;
-		type: 'directory' | 'file' | 'symlink';
-		modified: string | null;
-	}
-
 	let { defaultName = 'Untitled', initialDir, onclose, onsave }: Props = $props();
 
 	let currentPath = $state('~');
-	let directories = $state<DirEntry[]>([]);
+	let directories = $state<DirectoryEntry[]>([]);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 	let selectedIndex = $state(-1);
 	let showHidden = $state(false);
 	let listEl: HTMLDivElement | undefined = $state();
 	let history = $state<string[]>([]);
-	let fileName = $state(defaultName);
+	let fileName = $state(untrack(() => defaultName));
 	let fileNameInput: HTMLInputElement | undefined = $state();
 
 	const filteredDirs = $derived.by(() => {
@@ -75,7 +70,7 @@
 		error = null;
 		try {
 			const data = await listDir(path);
-			directories = data.entries.filter((e: DirEntry) => e.type === 'directory');
+			directories = data.entries.filter((e: DirectoryEntry) => e.type === 'directory');
 			currentPath = data.path;
 		} catch (e: any) {
 			error = e.message || $t('files.failedToLoad');
