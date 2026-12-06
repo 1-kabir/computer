@@ -41,4 +41,7 @@ export const deleteWorkspace = (path: string) =>
 
 // ── Welcome page ────────────────────────────────────────────────
 
-export const getWelcome = () => fetchJSON<Record<string, unknown>>('/api/state/welcome');
+export type WelcomeSuggestion = { name?: string; path: string };
+
+export const getWelcome = () =>
+	fetchJSON<Record<string, unknown> & { suggestions?: WelcomeSuggestion[] }>('/api/state/welcome');

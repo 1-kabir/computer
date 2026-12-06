@@ -40,7 +40,8 @@
 
 	// Gracefully handle unregistered language tags (e.g. ```nginx, ```mermaid, etc.)
 	const _origHighlight = lowlight.highlight.bind(lowlight);
-	lowlight.highlight = (lang: string, value: string, options?: Record<string, unknown>) => {
+	type HighlightOptions = Parameters<typeof lowlight.highlight>[2];
+	lowlight.highlight = (lang: string, value: string, options?: HighlightOptions) => {
 		if (!lowlight.registered(lang)) {
 			return lowlight.highlightAuto(value);
 		}

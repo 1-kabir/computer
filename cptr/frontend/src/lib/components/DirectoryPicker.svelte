@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { addWorkspace } from '$lib/stores';
 	import { getWelcome } from '$lib/apis/state';
-	import { createEntry, listDir } from '$lib/apis/files';
+	import { createEntry, listDir, type DirectoryEntry } from '$lib/apis/files';
 	import Icon from './Icon.svelte';
 	import Modal from './Modal.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
@@ -15,16 +15,10 @@
 		onselect?: (path: string) => void;
 	}
 
-	interface DirEntry {
-		name: string;
-		type: 'directory' | 'file' | 'symlink';
-		modified: string | null;
-	}
-
 	let { onclose, onselect }: Props = $props();
 
 	let currentPath = $state('~');
-	let directories = $state<DirEntry[]>([]);
+	let directories = $state<DirectoryEntry[]>([]);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 	let selectedIndex = $state(-1);
@@ -90,7 +84,7 @@
 		error = null;
 		try {
 			const data = await listDir(path);
-			directories = data.entries.filter((e: DirEntry) => e.type === 'directory');
+			directories = data.entries.filter((e: DirectoryEntry) => e.type === 'directory');
 			currentPath = data.path;
 		} catch (e: any) {
 			error = e.message || $t('files.failedToLoad');
@@ -189,8 +183,8 @@
 		try {
 			const data = await listDir(parent);
 			const dirs = data.entries
-				.filter((e: DirEntry) => e.type === 'directory')
-				.map((e: DirEntry) => e.name);
+				.filter((e: DirectoryEntry) => e.type === 'directory')
+				.map((e: DirectoryEntry) => e.name);
 			if (partial) {
 				const matches = dirs.filter((n: string) => n.toLowerCase().startsWith(partial));
 				if (matches.length === 1) {
@@ -424,6 +418,7 @@
 		{#if creatingFolder}
 			<div class="flex items-center gap-2 h-7 px-2">
 				<Icon name="folder" size={14} class="text-gray-400 shrink-0" />
+				<!-- svelte-ignore a11y_autofocus -->
 				<input
 					type="text"
 					class="flex-1 border-none outline-none bg-transparent text-xs text-gray-900 dark:text-white"
