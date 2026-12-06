@@ -63,6 +63,7 @@ derived(_tick, () => () => 'x')         // Readable<unknown>
   subscriber notification on `changeLocale`, `locale` update, German lookup
   after switching) passes.
 
-## Out of scope
+## Follow-up
 
-- The remaining 33 type errors and 201 warnings (separate, pre-existing).
+The remaining 33 type errors and 201 warnings are tracked and fixed in
+`docs/issues/2026-12-06-frontend-diagnostics-cleanup.md`, on the same branch.
