@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
+	import { untrack } from 'svelte';
 	import { tooltip } from '$lib/tooltip';
 	import {
 		browserBlankUrl,
@@ -39,8 +40,8 @@
 	}: Props = $props();
 	let iframeEl: HTMLIFrameElement | undefined = $state();
 	let chromeEl: ChromeBrowser | undefined = $state();
-	let frameSrc = $state(browserBlankUrl(sessionId));
-	let urlInput = $state(initialUrl ?? '');
+	let frameSrc = $state(untrack(() => browserBlankUrl(sessionId)));
+	let urlInput = $state(untrack(() => initialUrl ?? ''));
 	let title = $state('');
 	let error = $state('');
 	let modeError = $state('');

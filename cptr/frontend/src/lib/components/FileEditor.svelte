@@ -182,7 +182,7 @@
 	let diffMode = $state(false);
 	let diffFiles = $state<DiffFileEntry[]>([]);
 	let diffLoading = $state(false);
-	let diffScrollEl: HTMLDivElement | undefined;
+	let diffScrollEl: HTMLDivElement | undefined = $state();
 	let hasGitChanges = $state(false);
 	let gitLineChanges: GitLineChange[] = [];
 	let gitBaseContent: string | null = null;
@@ -1259,8 +1259,8 @@
 				</div>
 			{:else if markdownMode === 'editor' && RichTextEditor}
 				{@const wsPath = effectiveRoot}
-				<svelte:component
-					this={RichTextEditor}
+				{@const Editor = RichTextEditor}
+				<Editor
 					bind:this={richTextRef}
 					content={fileData.content}
 					filePath={fileData.path}

@@ -140,7 +140,7 @@
 		closeMobileSidebar();
 	}
 
-	function openWsMenu(e: MouseEvent, path: string) {
+	function openWsMenu(e: Event, path: string) {
 		e.stopPropagation();
 		e.preventDefault();
 		closeChatMenu();
@@ -382,11 +382,18 @@
 						<span
 							class="ws-icon-toggle shrink-0"
 							role="button"
-							tabindex="-1"
+							tabindex="0"
 							onclick={(e) => {
 								e.stopPropagation();
 								e.preventDefault();
 								toggleWorkspaceExpand(ws.path);
+							}}
+							onkeydown={(e) => {
+								if (e.key === 'Enter' || e.key === ' ') {
+									e.preventDefault();
+									e.stopPropagation();
+									toggleWorkspaceExpand(ws.path);
+								}
 							}}
 							aria-label={isExpanded ? $t('sidebar.collapse') : $t('sidebar.addWorkspace')}
 						>
@@ -416,8 +423,14 @@
 				<span
 					class="flex items-center justify-center w-4 h-4 shrink-0 text-gray-400 opacity-0 group-hover:opacity-100 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-75"
 					role="button"
-					tabindex="-1"
+					tabindex="0"
 					onclick={(e) => openWsMenu(e, ws.path)}
+					onkeydown={(e) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							openWsMenu(e, ws.path);
+						}
+					}}
 					aria-label={$t('sidebar.workspaceOptions')}
 				>
 					<Icon name="three-dots" size={11} />
@@ -426,8 +439,14 @@
 					<span
 						class="flex items-center justify-center w-4 h-4 shrink-0 text-gray-400 opacity-0 group-hover:opacity-100 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-75"
 						role="button"
-						tabindex="-1"
+						tabindex="0"
 						onclick={() => newChat(ws.path)}
+						onkeydown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								newChat(ws.path);
+							}
+						}}
 						aria-label={$t('bar.newChat')}
 						use:tooltip={$t('bar.newChat')}
 					>

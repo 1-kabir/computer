@@ -21,16 +21,19 @@
 		onsave: () => void;
 	}
 
+	import { untrack } from 'svelte';
+
 	let { bot = null, onclose, onsave }: Props = $props();
 
-	let platform = $state(bot?.platform || 'telegram');
-	let name = $state(bot?.name || '');
+	const initialBot = untrack(() => bot);
+	let platform = $state(initialBot?.platform || 'telegram');
+	let name = $state(initialBot?.name || '');
 	let token = $state('');
 	let appSecret = $state('');
 	let webhookVerifyToken = $state('');
-	let modelId = $state(bot?.model_id || $defaultModel || '');
-	let workspace = $state(bot?.workspace || '');
-	let allowedSenders = $state(bot?.allowed_senders?.join(', ') || '');
+	let modelId = $state(initialBot?.model_id || $defaultModel || '');
+	let workspace = $state(initialBot?.workspace || '');
+	let allowedSenders = $state(initialBot?.allowed_senders?.join(', ') || '');
 	let saving = $state(false);
 
 	// Token verification
@@ -153,10 +156,12 @@
 			<!-- Platform + Name on same row -->
 			<div class="flex gap-3">
 				<div class="flex-1">
-					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600" for="cb-messaging-name-1"
 						>{$t('messaging.name')}</label
 					>
+					<!-- svelte-ignore a11y_autofocus -->
 					<input
+						id="cb-messaging-name-1"
 						type="text"
 						bind:value={name}
 						placeholder={$t('messaging.namePlaceholder')}
@@ -167,10 +172,12 @@
 					/>
 				</div>
 				<div class="w-28 shrink-0">
-					<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('messaging.platform')}</label
+					<label
+						class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+						for="cb-messaging-platform-2">{$t('messaging.platform')}</label
 					>
 					<select
+						id="cb-messaging-platform-2"
 						bind:value={platform}
 						onchange={() => {
 							verifyResult = null;
@@ -187,8 +194,12 @@
 			</div>
 		{:else}
 			<!-- Edit mode: just name -->
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600">{$t('messaging.name')}</label>
+			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600" for="cb-messaging-name-3"
+				>{$t('messaging.name')}</label
+			>
+			<!-- svelte-ignore a11y_autofocus -->
 			<input
+				id="cb-messaging-name-3"
 				type="text"
 				bind:value={name}
 				placeholder={$t('messaging.namePlaceholder')}
@@ -200,12 +211,13 @@
 		{/if}
 
 		<!-- Token -->
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+		<label for="cb-messaging-token" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 			{$t('messaging.token')}
 			{#if bot}<span class="text-gray-300 dark:text-gray-700">({bot.token_masked})</span>{/if}
 		</label>
 		<div class="flex gap-2 items-center mb-0.5">
 			<input
+				id="cb-messaging-token"
 				type="password"
 				bind:value={token}
 				placeholder={bot
@@ -244,20 +256,28 @@
 
 		{#if platform === 'whatsapp'}
 			<!-- WhatsApp webhook security (optional) -->
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+				for="cb-messaging-appsecret-4"
+			>
 				{$t('messaging.appSecret')}
 			</label>
 			<input
+				id="cb-messaging-appsecret-4"
 				type="password"
 				bind:value={appSecret}
 				placeholder={$t('messaging.appSecretHint')}
 				autocomplete="new-password"
 				class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 			/>
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			<label
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+				for="cb-messaging-webhookverifytoken-5"
+			>
 				{$t('messaging.webhookVerifyToken')}
 			</label>
 			<input
+				id="cb-messaging-webhookverifytoken-5"
 				type="password"
 				bind:value={webhookVerifyToken}
 				placeholder={$t('messaging.webhookVerifyTokenHint')}
@@ -267,13 +287,16 @@
 		{/if}
 
 		<!-- Allowed senders -->
-		<label class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
+		<label
+			for="cb-messaging-allowed-senders"
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
 			>{$t('messaging.allowedSenders')}</label
 		>
 		<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 			{$t('messaging.allowedSendersHint')}
 		</p>
 		<input
+			id="cb-messaging-allowed-senders"
 			type="text"
 			bind:value={allowedSenders}
 			placeholder="123456789, 987654321"

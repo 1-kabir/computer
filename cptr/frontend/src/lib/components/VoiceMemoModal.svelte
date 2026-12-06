@@ -279,10 +279,11 @@
 				</p>
 			{/if}
 
-			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600"
+			<label class="text-[0.625rem] text-gray-400 dark:text-gray-600" for="vm-voicememo-filename-1"
 				>{$t('voiceMemo.filename')}</label
 			>
 			<input
+				id="vm-voicememo-filename-1"
 				bind:this={filenameInput}
 				type="text"
 				bind:value={fileName}

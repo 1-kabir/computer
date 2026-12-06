@@ -21,6 +21,8 @@
 	<button
 		class="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition rounded-full p-1"
 		onclick={oncancel}
+		aria-label={$t('chat.stopGenerating')}
+		title={$t('chat.stopGenerating')}
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4">
 			<path
@@ -64,6 +66,8 @@
 			: 'text-white bg-gray-200 dark:text-gray-900 dark:bg-gray-700 cursor-default'} transition rounded-full p-1 self-center"
 		onclick={onsend}
 		disabled={!canSend}
+		aria-label={$t('chat.send')}
+		title={$t('chat.send')}
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4">
 			<path

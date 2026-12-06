@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import { t } from '$lib/i18n';
@@ -17,7 +18,7 @@
 
 	let { item, pairedOutput, done, chatId, messageId, toolLabel, onapprove }: Props = $props();
 
-	let expanded = $state($expandToolDetails || item.name === 'ask_user');
+	let expanded = $state(untrack(() => $expandToolDetails || item.name === 'ask_user'));
 	$effect(() => {
 		expanded = $expandToolDetails || item.name === 'ask_user';
 	});
