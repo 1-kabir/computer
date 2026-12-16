@@ -69,6 +69,7 @@
 	let sortMenuOpen = $state(false);
 	let sortBtnEl: HTMLButtonElement | undefined = $state();
 	let addBtnEl: HTMLButtonElement | undefined = $state();
+	let browserEl: HTMLDivElement | undefined = $state();
 
 	// Tree view
 	let expandedDirs = $state<Set<string>>(new Set());
@@ -575,6 +576,54 @@
 	function navigateTo(path: string) {
 		searchQuery = '';
 		setFileBrowserCwd(path);
+	}
+
+	function isEditableTarget(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		if (target.isContentEditable) return true;
+		return Boolean(
+			target.closest(
+				'input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="textbox"], .xterm'
+			)
+		);
+	}
+
+	/** Parent directory of cwd, clamped to the workspace root. */
+	function explorerParentPath(): string | null {
+		const root = (workspacePath || '/').replace(/\/+$/, '') || '/';
+		const cur = (cwd || '/').replace(/\/+$/, '') || '/';
+		if (cur === root) return null;
+		if (root === '/') {
+			if (!cur.startsWith('/')) return null;
+		} else if (!cur.startsWith(root + '/')) {
+			return null;
+		}
+		const slash = cur.lastIndexOf('/');
+		const parent = slash <= 0 ? '/' : cur.slice(0, slash);
+		if (parent === cur) return null;
+		if (root !== '/' && parent !== root && !parent.startsWith(root + '/')) return null;
+		return parent;
+	}
+
+	function focusExplorer(e: MouseEvent) {
+		if (isEditableTarget(e.target)) return;
+		browserEl?.focus({ preventScroll: true });
+	}
+
+	function handleExplorerKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Backspace') return;
+		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+		if (isEditableTarget(e.target)) return;
+		if (!browserEl || !(e.target instanceof Node) || !browserEl.contains(e.target)) return;
+		const parent = explorerParentPath();
+		if (!parent) return;
+		e.preventDefault();
+		selectedPaths = new Set();
+		contextMenu = null;
+		directoryMenu = null;
+		showNewInput = null;
+		renamingEntry = null;
+		setFileBrowserCwd(parent);
 	}
 
 	function parentPath(relativePath: string): string {
@@ -1088,9 +1137,13 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
-	class="flex flex-col h-full overflow-hidden relative"
+	bind:this={browserEl}
+	tabindex="-1"
+	class="flex flex-col h-full overflow-hidden relative outline-none"
+	onclick={focusExplorer}
+	onkeydown={handleExplorerKeydown}
 	ondragover={(e) => !isSearching && onDropzoneOver(e)}
 	ondragleave={(e) => !isSearching && onDropzoneLeave(e)}
 	ondrop={(e) => !isSearching && onDropzoneDrop(e)}

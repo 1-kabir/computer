@@ -16,26 +16,7 @@
 	const MSG_FORCE_STOP = 4;
 
 	const textEncoder = new TextEncoder();
-
-	// ── Pre-allocated send buffer ──────────────────────────────
-	// Single 4 KB buffer for all input.  Avoids per-keystroke allocation
-	// and per-flush Uint8Array creation.  Microtask-flushed for batching.
 	const INPUT_BUF_CAP = 4096;
-	const inputBuf = new Uint8Array(INPUT_BUF_CAP);
-	let inputBufLen = 0; // bytes written after the type prefix
-	let inputFlushScheduled = false;
-	inputBuf[0] = MSG_INPUT; // prefix is constant
-
-	function flushInput() {
-		inputFlushScheduled = false;
-		if (!inputBufLen || ws?.readyState !== WebSocket.OPEN) {
-			inputBufLen = 0;
-			return;
-		}
-		// subarray() creates a zero-copy view; browser copies internally for send
-		ws!.send(inputBuf.subarray(0, 1 + inputBufLen));
-		inputBufLen = 0;
-	}
 
 	interface Props {
 		sessionId?: string;
@@ -68,6 +49,26 @@
 	let destroyed = false;
 	let lastSentCols = 0;
 	let lastSentRows = 0;
+
+	// ── Pre-allocated send buffer (per terminal instance) ──────
+	// Each Terminal component owns its own buffer so multiple terminals
+	// never share, mix, or drop each other's input.
+	const inputBuf = new Uint8Array(INPUT_BUF_CAP);
+	let inputBufLen = 0; // bytes written after the type prefix
+	let inputFlushScheduled = false;
+	inputBuf[0] = MSG_INPUT; // prefix is constant
+
+	function flushInput() {
+		inputFlushScheduled = false;
+		const socket = ws;
+		if (!inputBufLen || socket?.readyState !== WebSocket.OPEN) {
+			inputBufLen = 0;
+			return;
+		}
+		// subarray() creates a zero-copy view; browser copies internally for send
+		socket.send(inputBuf.subarray(0, 1 + inputBufLen));
+		inputBufLen = 0;
+	}
 
 	// ── Wake Lock ─────────────────────────────────────────────
 	// Keeps the screen alive during terminal sessions so long-running
@@ -440,9 +441,17 @@
 		});
 		resizeObserver.observe(containerEl);
 
-		// Listen for ShortcutBar input
+		// Listen for ShortcutBar input (scoped to the active terminal's session)
 		function handleShortcutInput(e: Event) {
-			const data = (e as CustomEvent).detail;
+			const detail = (e as CustomEvent).detail;
+			const data = typeof detail === 'string' ? detail : detail?.data;
+			const targetSession = typeof detail === 'object' && detail ? detail.sessionId : undefined;
+			if (typeof data !== 'string') return;
+			if (targetSession !== undefined) {
+				if (targetSession !== sessionId) return;
+			} else if (!containerEl || containerEl.offsetParent === null) {
+				return;
+			}
 			sendInput(data);
 		}
 		window.addEventListener('cptr:terminal-input', handleShortcutInput);
@@ -462,6 +471,24 @@
 
 	function connectWebSocket() {
 		if (!term || destroyed) return;
+
+		if (reconnectTimer) {
+			clearTimeout(reconnectTimer);
+			reconnectTimer = null;
+		}
+		// Drop any stale socket so it cannot deliver duplicate output later.
+		if (ws) {
+			ws.onopen = null;
+			ws.onmessage = null;
+			ws.onclose = null;
+			ws.onerror = null;
+			try {
+				ws.close();
+			} catch {
+				// already closed
+			}
+			ws = null;
+		}
 
 		const url = getWsUrl(sessionId);
 		const label = sessionId || wsPath;
@@ -493,7 +520,19 @@
 		ws.onclose = (e) => {
 			console.log(`[terminal] WebSocket closed for ${label}, code=${e.code}, reason=${e.reason}`);
 			if (destroyed) return;
+			// Session gone or auth rejected: retrying cannot succeed.
+			if (
+				e.code === 4001 ||
+				e.code === 4004 ||
+				e.code === 1000 ||
+				e.code === 1001 ||
+				e.code === 1005
+			) {
+				return;
+			}
+			if (reconnectTimer) clearTimeout(reconnectTimer);
 			reconnectTimer = setTimeout(() => {
+				reconnectTimer = null;
 				if (!destroyed) connectWebSocket();
 			}, 2000);
 		};
@@ -509,6 +548,9 @@
 
 	onDestroy(() => {
 		destroyed = true;
+		// Drop any queued input so a closed terminal can never flush it later.
+		inputBufLen = 0;
+		inputFlushScheduled = false;
 		if (resizeTimeout) clearTimeout(resizeTimeout);
 		if (reconnectTimer) clearTimeout(reconnectTimer);
 		if (hapticTimer) clearTimeout(hapticTimer);
@@ -516,10 +558,16 @@
 		themeObserver?.disconnect();
 		releaseWakeLock();
 		if (ws) {
+			ws.onopen = null;
 			ws.onmessage = null;
 			ws.onclose = null;
 			ws.onerror = null;
-			ws.close();
+			try {
+				ws.close();
+			} catch {
+				// already closed
+			}
+			ws = null;
 		}
 		term?.dispose();
 	});

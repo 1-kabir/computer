@@ -219,6 +219,39 @@ def _make_readable(path: str) -> None:
         pass
 
 
+def _bash_init_content(home: str, work_dir: str) -> str:
+    """Startup script for bash: source user config, keep history, then cd.
+
+    Bash reads $HISTFILE after the rcfile runs, so making sure HISTFILE points
+    at the user's history file is enough for Up-arrow to recall old commands.
+    """
+    return (
+        f'[[ -f "{home}/.bashrc" ]] && source "{home}/.bashrc"\n'
+        'HISTFILE="${HISTFILE:-$HOME/.bash_history}"\n'
+        f"cd {shlex.quote(work_dir)}\n"
+    )
+
+
+def _zsh_init_content(home: str, work_dir: str, zdotdir: str) -> str:
+    """Startup script for zsh injected through a temporary ZDOTDIR.
+
+    ZDOTDIR is redirected so we can run after the user's config, but that also
+    makes system/user history defaults resolve inside the temp directory. Fix
+    HISTFILE back to the real home history file before zsh loads history at
+    the end of startup.
+    """
+    return (
+        f'ZDOTDIR="{home}"\n'
+        f'[[ -f "{home}/.zshenv" ]] && source "{home}/.zshenv"\n'
+        f'[[ -f "{home}/.zprofile" ]] && source "{home}/.zprofile"\n'
+        f'[[ -f "{home}/.zshrc" ]] && source "{home}/.zshrc"\n'
+        'case "$HISTFILE" in\n'
+        f'  ""|"{zdotdir}"/*) HISTFILE="$HOME/.zsh_history" ;;\n'
+        "esac\n"
+        f"cd {shlex.quote(work_dir)}\n"
+    )
+
+
 def _create_unix(
     session_id: str,
     identity: ExecutionIdentity,
@@ -253,13 +286,7 @@ def _create_unix(
             os.chmod(zdotdir, 0o755)
         except OSError:
             pass
-        init_content = (
-            f'ZDOTDIR="{home}"\n'
-            f'[[ -f "{home}/.zshenv" ]] && source "{home}/.zshenv"\n'
-            f'[[ -f "{home}/.zprofile" ]] && source "{home}/.zprofile"\n'
-            f'[[ -f "{home}/.zshrc" ]] && source "{home}/.zshrc"\n'
-            f"cd {shlex.quote(work_dir)}\n"
-        )
+        init_content = _zsh_init_content(home, work_dir, zdotdir)
         with open(os.path.join(zdotdir, ".zshrc"), "w") as f:
             f.write(init_content)
         _make_readable(os.path.join(zdotdir, ".zshrc"))
@@ -274,9 +301,7 @@ def _create_unix(
         tmpf = tempfile.NamedTemporaryFile(
             mode="w", prefix="cptr_bash_", suffix=".sh", delete=False
         )
-        tmpf.write(
-            f'[[ -f "{home}/.bashrc" ]] && source "{home}/.bashrc"\ncd {shlex.quote(work_dir)}\n'
-        )
+        tmpf.write(_bash_init_content(home, work_dir))
         tmpf.close()
         _make_readable(tmpf.name)
         shell_args = [shell, "--rcfile", tmpf.name, "-i"]

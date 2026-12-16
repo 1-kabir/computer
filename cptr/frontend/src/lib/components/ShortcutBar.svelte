@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { activeTab } from '$lib/stores';
+	import { activeTab, activeHomeTab, currentWorkspace } from '$lib/stores';
 	import { i18next } from '$lib/i18n';
 
 	let visible = $state(false);
@@ -7,6 +7,16 @@
 	let dictating = $state(false);
 	let dictationRecognition: any = null;
 	let touchHandled = false;
+
+	/** Send terminal input only to the active terminal tab's session. */
+	function dispatchTerminalInput(data: string) {
+		const tab = $currentWorkspace ? $activeTab : ($activeHomeTab ?? $activeTab);
+		window.dispatchEvent(
+			new CustomEvent('cptr:terminal-input', {
+				detail: { data, sessionId: tab?.type === 'terminal' ? tab.sessionId : undefined }
+			})
+		);
+	}
 
 	// Show on touch devices when terminal is active
 	function isTouchDevice() {
@@ -40,7 +50,7 @@
 				e.stopPropagation();
 				e.stopImmediatePropagation();
 				const code = String.fromCharCode(e.key.toUpperCase().charCodeAt(0) - 64);
-				window.dispatchEvent(new CustomEvent('cptr:terminal-input', { detail: code }));
+				dispatchTerminalInput(code);
 				ctrlHeld = false;
 			}
 		}
@@ -51,7 +61,7 @@
 	});
 
 	function sendKey(key: string) {
-		window.dispatchEvent(new CustomEvent('cptr:terminal-input', { detail: key }));
+		dispatchTerminalInput(key);
 	}
 
 	function startDictation() {
